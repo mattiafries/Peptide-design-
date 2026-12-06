@@ -1,0 +1,28 @@
+# Lokale Eingabedaten und erzeugte Ergebnisse
+/data/local/
+/results/*
+!/results/.gitkeep
+
+# Lokale Einstellungen und Zugangsdaten
+.env
+.env.*
+!.env.example
+
+# Python-Umgebungen und erzeugte Dateien
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+/build/
+/dist/
+*.egg-info/
+
+# Betriebssystemdateien
+.DS_Store
+Thumbs.db
