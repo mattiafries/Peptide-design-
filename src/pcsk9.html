@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCSK9 | Wann hemmt Bindung?</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f3;color:#163538;font:17px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:980px;margin:auto;padding:clamp(16px,4vw,48px)}
+h1,h2,p{margin:0 0 16px}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em;line-height:1.1}
+h2{font-size:1.26rem;letter-spacing:-.025em}
+header,p{max-width:76ch}
+small{display:block;font-weight:700;letter-spacing:.11em;color:#226a67;margin-bottom:10px}
+section{margin:28px 0;border-top:1px solid #b5c8c6;padding-top:22px}
+article{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid #d6dfda;border-radius:18px;overflow:hidden}
+article>div{padding:clamp(18px,3vw,34px)}
+.panel{background:#103d41;color:#fff}
+output,b{font-variant-numeric:tabular-nums}
+output{float:right;font-weight:700}
+label{display:block;font-weight:600}
+input{display:block;width:100%;accent-color:#087c72;margin:12px 0 28px;cursor:pointer}
+button{color:#125752;background:#e9f3f0;padding:9px 12px;border:1px solid #9dcac0;border-radius:9px;font:inherit;font-size:15px;cursor:pointer}
+button:hover{background:#cfebe4}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+strong{display:block;font-size:clamp(42px,6vw,68px);line-height:1.2;letter-spacing:-.04em}
+.bar{display:flex;height:26px;width:100%;overflow:hidden;border-radius:6px;margin:22px 0}
+.legend{display:flex;align-items:center;margin:6px 0;font-size:15px;gap:10px}
+.legend i{height:12px;width:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto}
+.free{background:#73dfc2}
+.open{background:#91c1ff}
+.blocked{background:repeating-linear-gradient(120deg,#e4a457 0 5px,#ffcf93 5px 9px)}
+a{color:#07645d;text-underline-offset:3px}
+.note{font-size:15px;color:#406363;margin:16px 0 0}
+@media(max-width:720px){article{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+<small>PCSK9 &nbsp; / &nbsp; WIRKMECHANISMUS</small>
+<h1>Wann hemmt Bindung?</h1>
+<p>PCSK9 kann an LDL-Rezeptoren auf Leberzellen binden und deren Abbau fördern.
+Der Antikörper <b>Evolocumab</b> bindet PCSK9 und verhindert diese Wechselwirkung.
+Dadurch bleiben mehr Rezeptoren für die Aufnahme von LDL verfügbar.
+<a href="https://www.ema.europa.eu/en/documents/product-information/repatha-epar-product-information_en.pdf#page=7">EMA, Abschnitt 5.1</a></p>
+</header>
+<section>
+<h2>Gedankenexperiment mit 100 Einheiten PCSK9</h2>
+<p>Halte den gebundenen Anteil konstant. Vergleiche dann einen fiktiven Antikörper, der die Rezeptorbindung zulässt, mit einem, der sie vollständig blockiert.</p>
+<article>
+<div>
+<label for="bound">Gebundener Anteil <output id="b" for="bound"></output></label>
+<input id="bound" type="range" min="0" max="100" value="60">
+<label for="blocking">Davon blockiert <output id="p" for="blocking"></output></label>
+<input id="blocking" type="range" min="0" max="100" step="5" value="50">
+<div class="controls">
+<button type="button" data-value="0">Keine Blockade</button>
+<button type="button" data-value="100">Volle Blockade</button>
+</div>
+<p class="note">Beide Regler sind frei gewählte Annahmen. Sie enthalten keine Messwerte für Evolocumab.</p>
+</div>
+<div class="panel" aria-live="polite">
+<strong id="available"></strong>können im Modell noch an den LDL-Rezeptor binden.
+<div class="bar" aria-hidden="true"><span class="free"></span><span class="open"></span><span class="blocked"></span></div>
+<div class="legend"><i class="free"></i>Frei<b id="free"></b></div>
+<div class="legend"><i class="open"></i>Gebunden und verfügbar<b id="open"></b></div>
+<div class="legend"><i class="blocked"></i>Gebunden und blockiert<b id="blocked"></b></div>
+</div>
+</article>
+<noscript>Für die Regler wird JavaScript benötigt. Alle Werte stehen auch in scenarios.csv.</noscript>
+<p class="note">Verfügbarer Anteil = 1 − gebundener Anteil × blockierter Anteil unter den Gebundenen.
+Das Modell berechnet weder Bindungsstärke noch LDL-Spiegel oder eine klinische Wirkung.</p>
+</section>
+<section>
+<small>UNABHÄNGIGE STUDIENDATEN</small>
+<h2>Was wurde bei Menschen beobachtet?</h2>
+<p>VESALIUS-CV untersuchte Menschen mit Atherosklerose oder Diabetes ohne vorherigen Herzinfarkt oder Schlaganfall.
+Für den kombinierten Endpunkt aus Tod durch koronare Herzkrankheit, Herzinfarkt oder ischämischem Schlaganfall lagen die
+Fünfjahresschätzungen bei <b>6,2 % mit Evolocumab</b> und <b>8,0 % mit Placebo</b>.
+Die Differenz von 1,8 Prozentpunkten gilt für die untersuchten Gruppen und bleibt unabhängig von den Reglern.</p>
+<a href="https://www.nejm.org/doi/abs/10.1056/NEJMoa2514428">Bohula et al., VESALIUS-CV</a>
+</section>
+</main>
+<script>
+const rows = __SCENARIOS__;
+const byId = id => document.getElementById(id);
+const bound = byId('bound'), blocking = byId('blocking');
+const fmt = new Intl.NumberFormat('de-CH', {maximumFractionDigits:2});
+function update() {
+  const row = rows[101 * Number(blocking.value) / 5 + Number(bound.value)];
+  ['b','p','free','open','blocked','available'].forEach((id,i) => {
+    byId(id).textContent = fmt.format(row[i]) + ' %';
+  });
+  document.querySelectorAll('.bar span').forEach((el,i) => el.style.width = row[i+2] + '%');
+}
+[bound,blocking].forEach(input => input.addEventListener('input',update));
+document.querySelectorAll('button').forEach(button => button.addEventListener('click',() => {
+  blocking.value = button.dataset.value;
+  update();
+}));
+update();
+</script>
+</html>
