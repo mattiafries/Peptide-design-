@@ -1,34 +1,51 @@
-# Peptide- und Proteindesign
+# PCSK9 und die Blockade des LDL-Rezeptor-Kontakts
 
-Dieses Repository enthält den Entwurf für eine reproduzierbare Design-Pipeline. Als erster Anwendungsfall bietet sich ein kleines Modellpeptid mit einer definierten Zielstruktur an. Die Pipeline soll zeigen, welche Kandidaten unter den gewählten Kriterien am besten zur Zielstruktur passen.
+**Wie viel PCSK9 kann noch an den LDL-Rezeptor binden, wenn bereits ein Antikörper gebunden ist?** Ein interaktives Lehrmodell zeigt, warum der gebundene Anteil allein diese Frage offenlässt. Ein zweiter, unabhängiger Befehl vergleicht vorhandene PDB-Strukturen mit einer frei wählbaren Referenz.
 
-## Möglicher Ablauf
+Die Software erzeugt keine neuen Moleküle oder Proteinsequenzen. Sie sagt weder Bindung noch Hemmwirkung vorher.
 
-| Schritt | Aufgabe | Ergebnis |
-| --- | --- | --- |
-| 1. Designziel festlegen | Zielstruktur, Sequenzlänge, erlaubte Änderungen und Bewertungskriterien vorgeben. | Laufkonfiguration und Referenz |
-| 2. Eingaben prüfen | Pflichtfelder, Dateiformate und Konsistenz der Designvorgaben prüfen. | Validierte Eingaben und Prüfprotokoll |
-| 3. Kandidaten erzeugen | Für denselben Ausgangspunkt mehrere Sequenzkandidaten erzeugen und ihnen eindeutige IDs zuweisen. | Kandidatenliste mit Herkunft und Lauf-ID |
-| 4. Kandidaten bewerten | Die vorhergesagte Struktur mit der Zielstruktur vergleichen. Strukturähnlichkeit und Modellkonfidenz getrennt erfassen. | Tabelle mit Einzelmetriken pro Kandidat |
-| 5. Kandidaten auswählen | Feste Ausschlusskriterien anwenden, die übrigen Kandidaten nach den vereinbarten Kriterien sortieren und ähnliche Sequenzen gruppieren. | Rangliste und begründete Auswahl |
-| 6. Lauf dokumentieren | Konfiguration, Eingabereferenzen, Werkzeugversionen, Zufallsstartwerte und Ergebnisse zusammen ablegen. | Laufordner mit Bericht und Metadaten |
+## Bericht starten
 
-Für einen ersten Probelauf genügen eine Referenz, wenige Kandidaten und eine Auswertungstabelle. Die Referenzsequenz kann unter denselben Bedingungen als Vergleichswert dienen. Für jeden Schritt lässt sich so prüfen, ob seine Ausgabe als Eingabe für den nächsten Schritt genügt.
+Im Projektordner mit Python ab 3.9 ausführen.
 
-## Ordnerstruktur
-
-```text
-.
-├── README.md          Projektübersicht und geplanter Ablauf
-├── .gitignore         Regeln für lokale Dateien und Laufartefakte
-├── configs/           Versionierte Designvorgaben und Beispielkonfigurationen
-├── data/
-│   ├── examples/      Kleine, zur Weitergabe geeignete Beispieldaten
-│   └── local/         Lokale Eingabedaten, von Git ignoriert
-├── docs/              Details zu Dateiformaten, Metriken und Designentscheidungen
-├── src/               Platz für die spätere Pipeline-Implementierung
-├── tests/             Platz für Tests der Verarbeitungsschritte
-└── results/           Laufordner und Berichte, von Git ignoriert
+```bash
+python3 pipeline.py pcsk9
 ```
 
-Lokale Eingabedaten kommen bei Bedarf in `data/local/`. Jeder Lauf soll seine Ergebnisse in `results/<lauf-id>/` ablegen. Die leeren, versionierten Ordner enthalten je eine `.gitkeep`-Datei.
+Öffne die ausgegebene Datei `report.html` im Browser. Der Bericht läuft offline und braucht für die Regler JavaScript. Die Datei `scenarios.csv` im selben Ordner enthält alle 2.121 Kombinationen. Für diesen Befehl genügt die Python-Standardbibliothek.
+
+**Probiere den Unterschied aus.** Lass den gebundenen Anteil bei 60 % und klicke abwechselnd auf „Keine Blockade“ und „Volle Blockade“. Im ersten Fall bleiben alle 100 Einheiten für den Rezeptor verfügbar, im zweiten nur 40. Beide Fälle beruhen auf frei gewählten Annahmen.
+
+## Warum PCSK9?
+
+PCSK9 fördert den Abbau von LDL-Rezeptoren. Der zugelassene Antikörper Evolocumab verhindert die Wechselwirkung von PCSK9 mit diesen Rezeptoren. Dadurch stehen auf Leberzellen mehr Rezeptoren zur Aufnahme von LDL zur Verfügung. Die [EMA beschreibt den Mechanismus in Abschnitt 5.1](https://www.ema.europa.eu/en/documents/product-information/repatha-epar-product-information_en.pdf#page=7).
+
+Die [Leitlinie zur Behandlung von Fettstoffwechselstörungen von 2026](https://newsroom.heart.org/news/accaha-issue-updated-guideline-for-managing-lipids-cholesterol) führt PCSK9-Antikörper als Therapieoption auf. Die [Studie VESALIUS-CV](https://www.nejm.org/doi/abs/10.1056/NEJMoa2514428) untersuchte Evolocumab bei Menschen mit Atherosklerose oder Diabetes ohne früheren Herzinfarkt oder Schlaganfall. Der Bericht zeigt veröffentlichte Gruppenergebnisse getrennt von der Simulation.
+
+### Was die Regler bedeuten
+
+- `b` ist der Anteil aller PCSK9-Einheiten, an die ein Antikörper gebunden ist.
+- `p` ist der Anteil **unter den gebundenen Einheiten**, für den die Interaktion mit dem LDL-Rezeptor blockiert ist.
+- Mit Anteilen zwischen 0 und 1 ergibt sich der verfügbare Anteil aus `(1 − b) + b × (1 − p) = 1 − b × p`.
+
+Alle freien Einheiten gelten im Modell als verfügbar. Die Simulation enthält keine Zeitachse, Konzentrationen oder geschätzten Parameter für Evolocumab. Der verfügbare Anteil ist weder die Zahl tatsächlicher Rezeptorkontakte noch ein Mass für die LDL-Senkung oder das persönliche Erkrankungsrisiko.
+
+## Eigene Strukturen vergleichen
+
+Der optionale PDB-Vergleich benötigt NumPy. Die Demo verwendet künstliche Koordinaten und erfundene Konfidenzwerte ohne Bezug zu PCSK9.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 pipeline.py compare configs/demo.json
+python3 -m unittest discover -s tests -v
+```
+
+Die [Anleitung für eigene Daten](docs/strukturvergleich.md) erklärt Kettenauswahl, Eingabegrenzen, Filter und Berichte. Der Strukturvergleich hat keinen Einfluss auf die PCSK9-Simulation. Eine ähnliche Geometrie belegt keine Bindung oder Hemmung.
+
+## Laufordner und Git
+
+Jeder erfolgreiche Lauf erzeugt einen eigenen Unterordner in `results/`. Mit `--output PFAD` kannst du einen anderen Basisordner wählen. Das Manifest enthält die UTC-Zeit, die Python-Version und SHA-256-Prüfsummen des Codes.
+
+Eigene Daten und Konfigurationen unter `data/local/` sowie Berichte unter `results/` bleiben lokal. Prüfe vor einer Weitergabe auch die Metadaten auf lokale Pfade und Modellnamen.
