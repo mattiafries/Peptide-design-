@@ -1,0 +1,9 @@
+REMARK   1 SYNTHETIC GEOMETRY FOR SOFTWARE TESTS ONLY
+ATOM      1  CA  GLY A   1       0.000   0.000   0.000  1.00  0.00           C
+ATOM      2  CA  GLY A   2       3.800   0.000   0.000  1.00  0.00           C
+ATOM      3  CA  GLY A   3       5.100   3.500   0.000  1.00  0.00           C
+ATOM      4  CA  GLY A   4       3.600   5.500   2.800  1.00  0.00           C
+ATOM      5  CA  GLY A   5       0.000   4.300   3.100  1.00  0.00           C
+ATOM      6  CA  GLY A   6      -0.700   1.300   5.300  1.00  0.00           C
+TER
+END

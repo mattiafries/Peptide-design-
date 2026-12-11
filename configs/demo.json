@@ -1,0 +1,15 @@
+{
+  "reference": {"file": "../data/examples/reference.pdb", "chain": "A"},
+  "models": [
+    {"id": "Modell-1", "file": "../data/examples/model_1.pdb", "chain": "A", "confidence": 81},
+    {"id": "Modell-2", "file": "../data/examples/model_2.pdb", "chain": "A", "confidence": 92},
+    {"id": "Modell-3", "file": "../data/examples/model_3.pdb", "chain": "A", "confidence": 67}
+  ],
+  "rules": {
+    "max_rmsd": 0.5,
+    "min_confidence": 70,
+    "max_changes": 0,
+    "fixed_positions": ["1"],
+    "group_identity": 1.0
+  }
+}
